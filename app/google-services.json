@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "1081544072083",
+    "project_id": "atgodriver-46adc",
+    "storage_bucket": "atgodriver-46adc.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1081544072083:android:2b0b81afd0a62d310f6666",
+        "android_client_info": {
+          "package_name": "in.atgo.deliveryboy"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1081544072083-i0bdo65njcbgv9scgut9prpefmljattp.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDZITT0PtGCZhHqEEMIrtoxlQz-hcaYbuM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1081544072083-i0bdo65njcbgv9scgut9prpefmljattp.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
