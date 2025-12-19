@@ -26,6 +26,7 @@ import androidx.core.app.ActivityCompat;
 
 import com.bumptech.glide.Glide;
 import in.atgo.deliveryboy.R;
+import in.atgo.deliveryboy.databinding.ActivityOrderDetailsBinding;
 import in.atgo.deliveryboy.model.PendingOrderItem;
 import in.atgo.deliveryboy.model.Productinfo;
 import in.atgo.deliveryboy.model.RestResponse;
@@ -52,88 +53,47 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.OnClick;
 import retrofit2.Call;
 
 import static in.atgo.deliveryboy.utils.SessionManager.currncy;
 
 public class OrderPendingDetailsActivity extends AppCompatActivity implements RapidFloatingActionContentLabelList.OnRapidFloatingActionContentLabelListListener, GetResult.MyListener {
 
-    @BindView(R.id.txt_orderid)
-    TextView txtOrderid;
-    @BindView(R.id.txt_total)
-    TextView txtTotal;
-    @BindView(R.id.txt_time)
-    TextView txtTime;
-    @BindView(R.id.txt_qty)
-    TextView txtQty;
-    @BindView(R.id.txt_address)
-    TextView txtAddress;
-    @BindView(R.id.txt_email)
-    TextView txtEmail;
-    @BindView(R.id.txt_paymode)
-    TextView txtPaymode;
-    @BindView(R.id.txt_name)
-    TextView txtName;
-    @BindView(R.id.lvl_items)
-    LinearLayout lvlItems;
-
-
-    @BindView(R.id.txt_status)
-    TextView txtStatus;
-    @BindView(R.id.activity_main_rfab)
-    RapidFloatingActionButton rfaButton;
-    @BindView(R.id.activity_main_rfal)
-    RapidFloatingActionLayout rfaLayout;
-    @BindView(R.id.txt_deliverd)
-    TextView txtDeliverd;
-    @BindView(R.id.lvl_dilevry)
-    LinearLayout lvlDilevry;
-    @BindView(R.id.txt_accept)
-    TextView txtAccept;
-    @BindView(R.id.txt_reject)
-    TextView txtReject;
-    @BindView(R.id.txt_pmethod)
-    TextView txtPmethod;
-    @BindView(R.id.lvl_accept_reject)
-    LinearLayout lvlAcceptReject;
-
 
     private RapidFloatingActionHelper rfabHelper;
 
-    @RequiresApi(api = Build.VERSION_CODES.M)
     @Override
+    @RequiresApi(api = Build.VERSION_CODES.M)
     public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-            case android.R.id.home:
-                // app icon in action bar clicked; go home
-                finish();
-                return true;
-            case R.id.navigation_call:
-                Intent intent = new Intent(Intent.ACTION_CALL);
-                intent.setData(Uri.parse("tel:" + order.getMobile()));
-                if (ActivityCompat.checkSelfPermission(this, Manifest.permission.CALL_PHONE) != PackageManager.PERMISSION_GRANTED) {
 
-                    // here to request the missing permissions, and then overriding
-                    //   public void onRequestPermissionsResult(int requestCode, String[] permissions,
-                    //                                          int[] grantResults)
-                    // to handle the case where the user grants the permission. See the documentation
-                    // for ActivityCompat#requestPermissions for more details.
-                    requestPermissions(new String[]{Manifest.permission.CALL_PHONE}, 1);
-
-                    return true;
-                }
-                startActivity(intent);
-                return true;
-            case R.id.navigation_map:
-                Log.e("Map", "-->");
-                getLocationFromAddress(order.getDelivery());
-                return true;
-            default:
-                return super.onOptionsItemSelected(item);
+        if (item.getItemId() == android.R.id.home) {
+            finish();
+            return true;
         }
+
+        if (item.getItemId() == R.id.navigation_call) {
+
+            Intent intent = new Intent(Intent.ACTION_CALL);
+            intent.setData(Uri.parse("tel:" + order.getMobile()));
+
+            if (ActivityCompat.checkSelfPermission(this,
+                    Manifest.permission.CALL_PHONE) != PackageManager.PERMISSION_GRANTED) {
+
+                requestPermissions(new String[]{Manifest.permission.CALL_PHONE}, 1);
+                return true;
+            }
+
+            startActivity(intent);
+            return true;
+        }
+
+        if (item.getItemId() == R.id.navigation_map) {
+            Log.e("Map", "-->");
+            getLocationFromAddress(order.getDelivery());
+            return true;
+        }
+
+        return super.onOptionsItemSelected(item);
     }
 
     ArrayList<Productinfo> productinfoArrayList;
@@ -143,12 +103,15 @@ public class OrderPendingDetailsActivity extends AppCompatActivity implements Ra
     CustPrograssbar custPrograssbar;
     User user;
 
+    ActivityOrderDetailsBinding binding;
+
     @RequiresApi(api = Build.VERSION_CODES.M)
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_order_details);
-        ButterKnife.bind(this);
+        binding = ActivityOrderDetailsBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         getSupportActionBar().setTitle("Order Details");
         getSupportActionBar().setElevation(0f);
@@ -158,25 +121,39 @@ public class OrderPendingDetailsActivity extends AppCompatActivity implements Ra
         custPrograssbar = new CustPrograssbar();
         order = (PendingOrderItem) getIntent().getParcelableExtra("MyClass");
         productinfoArrayList = getIntent().getParcelableArrayListExtra("MyList");
-        setJoinPlayrList(lvlItems, productinfoArrayList);
-        txtOrderid.setText("" + order.getOrderid());
-        txtTotal.setText(sessionManager.getStringData(currncy) + " " + order.getTotal());
-        txtTime.setText("" + order.getTimesloat());
-        txtOrderid.setText("" + order.getOrderid());
-        txtQty.setText("" + productinfoArrayList.size());
-        txtAddress.setText("" + order.getDelivery());
-        txtEmail.setText("" + order.getEmail());
-        txtPaymode.setText("" + order.getPMethod());
-        txtName.setText("" + order.getName());
-        txtStatus.setText("" + order.getStatus());
-        txtPmethod.setText(" " + order.getPMethod()+" ");
+        setJoinPlayrList(binding.lvlItems, productinfoArrayList);
+        binding.txtOrderid.setText("" + order.getOrderid());
+        binding.txtTotal.setText(sessionManager.getStringData(currncy) + " " + order.getTotal());
+        binding.txtTime.setText("" + order.getTimesloat());
+        binding.txtOrderid.setText("" + order.getOrderid());
+        binding.txtQty.setText("" + productinfoArrayList.size());
+        binding.txtAddress.setText("" + order.getDelivery());
+        binding.txtEmail.setText("" + order.getEmail());
+        binding.txtPaymode.setText("" + order.getPMethod());
+        binding.txtName.setText("" + order.getName());
+        binding.txtStatus.setText("" + order.getStatus());
+        binding.txtPmethod.setText(" " + order.getPMethod()+" ");
         if (order.getStatus().equalsIgnoreCase("processing")) {
-            lvlAcceptReject.setVisibility(View.GONE);
-            rfaLayout.setVisibility(View.VISIBLE);
-            lvlDilevry.setVisibility(View.VISIBLE);
-            txtStatus.setBackground(getResources().getDrawable(R.drawable.pending_round_yell));
+            binding.lvlAcceptReject.setVisibility(View.GONE);
+            binding.activityMainRfal.setVisibility(View.VISIBLE);
+            binding.lvlDilevry.setVisibility(View.VISIBLE);
+            binding.txtStatus.setBackground(getResources().getDrawable(R.drawable.pending_round_yell));
         }
         setFloting();
+        setClickListeners();
+    }
+
+    private void setClickListeners() {
+
+        binding.txtDeliverd.setOnClickListener(v -> {
+            startActivity(new Intent(OrderPendingDetailsActivity.this,
+                    SignatureActivity.class)
+                    .putExtra("oid", order.getOrderid())
+                    .putExtra("rid", user.getId()));
+        });
+
+        binding.txtAccept.setOnClickListener(v -> orderStatus("accept"));
+        binding.txtReject.setOnClickListener(v -> orderStatus("reject"));
     }
 
     @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
@@ -230,8 +207,8 @@ public class OrderPendingDetailsActivity extends AppCompatActivity implements Ra
 
         rfabHelper = new RapidFloatingActionHelper(
                 this,
-                rfaLayout,
-                rfaButton,
+                binding.activityMainRfal,
+                binding.activityMainRfab,
                 rfaContent
         ).build();
     }
@@ -318,23 +295,6 @@ public class OrderPendingDetailsActivity extends AppCompatActivity implements Ra
         return true;
     }
 
-    @OnClick({R.id.txt_deliverd, R.id.txt_accept, R.id.txt_reject})
-    public void onClick(View view) {
-        switch (view.getId()) {
-            case R.id.txt_deliverd:
-                startActivity(new Intent(OrderPendingDetailsActivity.this, SignatureActivity.class).putExtra("oid", order.getOrderid()).putExtra("rid", user.getId()));
-                break;
-            case R.id.txt_accept:
-                orderStatus("accept");
-                break;
-            case R.id.txt_reject:
-                orderStatus("reject");
-                break;
-            default:
-                break;
-        }
-    }
-
     private void orderStatus(String status) {
         custPrograssbar.PrograssCreate(this);
         JSONObject jsonObject = new JSONObject();
@@ -386,11 +346,11 @@ public class OrderPendingDetailsActivity extends AppCompatActivity implements Ra
                 if (response.getResult().equalsIgnoreCase("true")) {
 
                     listener.onClickItem("processing", order);
-                    txtStatus.setText("processing");
-                    lvlAcceptReject.setVisibility(View.GONE);
-                    rfaLayout.setVisibility(View.VISIBLE);
-                    lvlDilevry.setVisibility(View.VISIBLE);
-                    txtStatus.setBackground(getResources().getDrawable(R.drawable.pending_round_yell));
+                    binding.txtStatus.setText("processing");
+                    binding.lvlAcceptReject.setVisibility(View.GONE);
+                    binding.activityMainRfal.setVisibility(View.VISIBLE);
+                    binding.lvlDilevry.setVisibility(View.VISIBLE);
+                    binding.txtStatus.setBackground(getResources().getDrawable(R.drawable.pending_round_yell));
                 } else {
 
                     listener.onClickItem("reject", order);

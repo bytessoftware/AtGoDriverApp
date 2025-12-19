@@ -10,6 +10,8 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import in.atgo.deliveryboy.R;
+import in.atgo.deliveryboy.databinding.ActivityHomeBinding;
+import in.atgo.deliveryboy.databinding.ActivityLoginBinding;
 import in.atgo.deliveryboy.model.LoginUser;
 import in.atgo.deliveryboy.retrofit.APIClient;
 import in.atgo.deliveryboy.retrofit.GetResult;
@@ -25,50 +27,40 @@ import com.onesignal.OneSignal;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.OnClick;
 import retrofit2.Call;
 
 import static in.atgo.deliveryboy.utils.SessionManager.currncy;
 
 public class LoginActivity extends AppCompatActivity implements GetResult.MyListener {
 
-    @BindView(R.id.ed_username)
-    TextInputEditText edUsername;
-    @BindView(R.id.ed_password)
-    TextInputEditText edPassword;
-    @BindView(R.id.chk_remember)
-    CheckBox chkRemember;
-    @BindView(R.id.txt_login)
-    TextView txtLogin;
     CustPrograssbar custPrograssbar;
     SessionManager sessionManager;
+
+    ActivityLoginBinding binding;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_login);
-        ButterKnife.bind(this);
+        binding = ActivityLoginBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+
         getSupportActionBar().hide();
         custPrograssbar = new CustPrograssbar();
         sessionManager = new SessionManager(this);
-    }
 
-    @OnClick(R.id.txt_login)
-    public void onClick() {
-        if (validation()) {
-            loginUser();
-        }
+        binding.txtLogin.setOnClickListener(v -> {
+            if (validation()) {
+                loginUser();
+            }
+        });
     }
-
 
     private void loginUser() {
         custPrograssbar.PrograssCreate(LoginActivity.this);
         JSONObject jsonObject = new JSONObject();
         try {
-            jsonObject.put("mobile", edUsername.getText().toString());
-            jsonObject.put("password", edPassword.getText().toString());
+            jsonObject.put("mobile", binding.edUsername.getText().toString());
+            jsonObject.put("password", binding.edPassword.getText().toString());
             jsonObject.put("imei", Utiles.getIMEI(LoginActivity.this));
             JsonParser jsonParser = new JsonParser();
 
@@ -100,7 +92,7 @@ public class LoginActivity extends AppCompatActivity implements GetResult.MyList
                     sessionManager.setBooleanData("status", false);
 
                 }
-                if (chkRemember.isChecked()) {
+                if (binding.chkRemember.isChecked()) {
                     sessionManager.setBooleanData("rlogin", true);
                 }
                 startActivity(new Intent(LoginActivity.this, HomeActivity.class));
@@ -112,12 +104,12 @@ public class LoginActivity extends AppCompatActivity implements GetResult.MyList
     }
 
     public boolean validation() {
-        if (edUsername.getText().toString().isEmpty()) {
-            edUsername.setError("Enter Mobile No");
+        if (binding.edUsername.getText().toString().isEmpty()) {
+            binding.edUsername.setError("Enter Mobile No");
             return false;
         }
-        if (edPassword.getText().toString().isEmpty()) {
-            edPassword.setError("Enter Password");
+        if (binding.edPassword.getText().toString().isEmpty()) {
+            binding.edPassword.setError("Enter Password");
             return false;
         }
         return true;

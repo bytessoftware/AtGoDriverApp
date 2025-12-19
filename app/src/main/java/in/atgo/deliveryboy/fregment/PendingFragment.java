@@ -14,9 +14,12 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.crashlytics.android.Crashlytics;
 import in.atgo.deliveryboy.R;
 import in.atgo.deliveryboy.activity.OrderPendingDetailsActivity;
+import in.atgo.deliveryboy.databinding.FragmentNotificationBinding;
+import in.atgo.deliveryboy.databinding.FragmentPenddingBinding;
+import in.atgo.deliveryboy.databinding.NotificationItemBinding;
+import in.atgo.deliveryboy.databinding.PendingItemBinding;
 import in.atgo.deliveryboy.model.PendingOrder;
 import in.atgo.deliveryboy.model.PendingOrderItem;
 import in.atgo.deliveryboy.model.User;
@@ -27,38 +30,31 @@ import in.atgo.deliveryboy.utils.SessionManager;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import com.kofigyan.stateprogressbar.StateProgressBar;
 
 import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
 import retrofit2.Call;
 
 import static in.atgo.deliveryboy.utils.SessionManager.currncy;
 
 
 public class PendingFragment extends Fragment implements GetResult.MyListener, OrderPendingDetailsActivity.PenddingFragment {
-    @BindView(R.id.txt_itmecount)
-    TextView txtItmecount;
-    @BindView(R.id.recycle_pending)
-    RecyclerView recyclePending;
-
     CustPrograssbar custPrograssbar;
     SessionManager sessionManager;
     User user;
-    @BindView(R.id.txtNodata)
-    TextView txtNodata;
     List<PendingOrderItem> pendinglistMain = new ArrayList<>();
     PendingAdepter myOrderAdepter;
 
     public PendingFragment() {
         // Required empty public constructor
     }
+
+    FragmentPenddingBinding binding;
 
     public static PendingFragment newInstance(String param1, String param2) {
         PendingFragment fragment = new PendingFragment();
@@ -77,15 +73,16 @@ public class PendingFragment extends Fragment implements GetResult.MyListener, O
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         // Inflate the layout for this fragment
-        View view = inflater.inflate(R.layout.fragment_pendding, container, false);
-        ButterKnife.bind(this, view);
+        binding = FragmentPenddingBinding.inflate(inflater, container, false);
+        View view = binding.getRoot();
+
         OrderPendingDetailsActivity.listener = this;
         custPrograssbar = new CustPrograssbar();
         sessionManager = new SessionManager(getActivity());
         user = sessionManager.getUserDetails("");
         LinearLayoutManager recyclerLayoutManager = new LinearLayoutManager(getActivity());
-        recyclePending.setLayoutManager(recyclerLayoutManager);
-        Crashlytics.getInstance().setDebugMode(true);
+        binding.recyclePending.setLayoutManager(recyclerLayoutManager);
+//        Crashlytics.getInstance().setDebugMode(true);
         getPendingOrder();
         return view;
     }
@@ -112,17 +109,17 @@ public class PendingFragment extends Fragment implements GetResult.MyListener, O
                 Gson gson = new Gson();
                 PendingOrder pendingOrder = gson.fromJson(result.toString(), PendingOrder.class);
                 if (pendingOrder.getResult().equalsIgnoreCase("true")) {
-                    txtItmecount.setText(pendingOrder.getOrderData().size() + " Orders");
+                    binding.txtItmecount.setText(pendingOrder.getOrderData().size() + " Orders");
                     if (pendingOrder.getOrderData().size() == 0) {
-                        txtNodata.setVisibility(View.VISIBLE);
-                        recyclePending.setVisibility(View.GONE);
+                        binding.txtNodata.setVisibility(View.VISIBLE);
+                        binding.recyclePending.setVisibility(View.GONE);
                     } else {
                         pendinglistMain = pendingOrder.getOrderData();
                         myOrderAdepter = new PendingAdepter(pendinglistMain);
-                        recyclePending.setAdapter(myOrderAdepter);
+                        binding.recyclePending.setAdapter(myOrderAdepter);
                     }
                 } else {
-                    txtNodata.setVisibility(View.VISIBLE);
+                    binding.txtNodata.setVisibility(View.VISIBLE);
                 }
             }
         } catch (Exception e) {
@@ -156,34 +153,50 @@ public class PendingFragment extends Fragment implements GetResult.MyListener, O
         @Override
         public ViewHolder onCreateViewHolder(ViewGroup parent,
                                              int viewType) {
-            View view = LayoutInflater.from(parent.getContext())
-                    .inflate(R.layout.pending_item, parent, false);
-            ViewHolder viewHolder = new ViewHolder(view);
-            return viewHolder;
+            PendingItemBinding itemBinding = PendingItemBinding.inflate(
+                    LayoutInflater.from(parent.getContext()),
+                    parent,
+                    false
+            );
+            return new ViewHolder(itemBinding);
         }
 
         @Override
         public void onBindViewHolder(ViewHolder holder,
                                      int position) {
             Log.e("position", "" + position);
-            String[] descriptionData = {"Pending", "Processing", "Confirm"};
+//            String[] descriptionData = {"Pending", "Processing", "Confirm"};
+
+            List<String> descriptionData = Arrays.asList(
+                    "Pending",
+                    "Processing",
+                    "Confirm"
+            );
+
 
             PendingOrderItem order = pendinglist.get(position);
-            holder.txtOderid.setText("OrderID #" + order.getOrderid());
-            holder.txtDateandstatus.setText(order.getStatus() + " on " + order.getOdate());
-            holder.txtType.setText("" + order.getPMethod());
-            holder.txtPricetotla.setText(sessionManager.getStringData(currncy) + " " + order.getTotal());
+            holder.binding.txtOderid.setText("OrderID #" + order.getOrderid());
+            holder.binding.txtDateandstatus.setText(order.getStatus() + " on " + order.getOdate());
+            holder.binding.txtType.setText("" + order.getPMethod());
+            holder.binding.txtPricetotla.setText(sessionManager.getStringData(currncy) + " " + order.getTotal());
+
 
             if(order.getStatus().equalsIgnoreCase("Pending")){
-                holder.timeView.setCurrentStateNumber(StateProgressBar.StateNumber.ONE);
+                holder.binding.timeView.go(0, true);
+//                holder.binding.timeView.setCurrentStateNumber(StateProgressBar.StateNumber.ONE);
             }else if(order.getStatus().equalsIgnoreCase("")){
-                holder.timeView.setCurrentStateNumber(StateProgressBar.StateNumber.TWO);
+                holder.binding.timeView.go(1, true);
+//                holder.binding.timeView.setCurrentStateNumber(StateProgressBar.StateNumber.TWO);
             }
 
-            holder.timeView.checkStateCompleted(true);
+//            holder.timeView.checkStateCompleted(true);
 
-            holder.timeView.setStateDescriptionData(descriptionData);
-            holder.lvlClick.setOnClickListener(new View.OnClickListener() {
+//            holder.timeView.setStateDescriptionData(descriptionData);
+
+            holder.binding.timeView.setSteps(descriptionData);
+            holder.binding.timeView.go(1, true);   // animate = true
+
+            holder.binding.lvlClick.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
                     startActivity(new Intent(getActivity(), OrderPendingDetailsActivity.class).putExtra("MyClass", order).putParcelableArrayListExtra("MyList", order.getProductinfo()));
@@ -197,25 +210,12 @@ public class PendingFragment extends Fragment implements GetResult.MyListener, O
         }
 
         public class ViewHolder extends RecyclerView.ViewHolder {
-            @BindView(R.id.txt_oderid)
-            TextView txtOderid;
-            @BindView(R.id.txt_pricetotla)
-            TextView txtPricetotla;
-            @BindView(R.id.txt_dateandstatus)
-            TextView txtDateandstatus;
-            @BindView(R.id.txt_type)
-            TextView txtType;
 
-            @BindView(R.id.lvl_click)
-            LinearLayout lvlClick;
-            @BindView(R.id.img_right)
-            ImageView imgRight;
-            @BindView(R.id.time_view)
-            StateProgressBar timeView;
+            PendingItemBinding binding;
 
-            public ViewHolder(View view) {
-                super(view);
-                ButterKnife.bind(this, view);
+            public ViewHolder(PendingItemBinding binding) {
+                super(binding.getRoot());
+                this.binding = binding;
             }
         }
     }

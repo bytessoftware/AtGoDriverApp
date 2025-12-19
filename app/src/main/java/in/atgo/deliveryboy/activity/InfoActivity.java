@@ -7,23 +7,23 @@ import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 
 import in.atgo.deliveryboy.R;
+import in.atgo.deliveryboy.databinding.ActivityHomeBinding;
+import in.atgo.deliveryboy.databinding.ActivityInfoBinding;
 import in.atgo.deliveryboy.utils.SessionManager;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.OnClick;
 
 public class InfoActivity extends AppCompatActivity {
 
-    @BindView(R.id.btn_login)
-    TextView btnLogin;
     SessionManager sessionManager;
+
+    ActivityInfoBinding binding;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_info);
-        ButterKnife.bind(this);
+        binding = ActivityInfoBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+
         getSupportActionBar().hide();
         sessionManager = new SessionManager(this);
 
@@ -31,11 +31,10 @@ public class InfoActivity extends AppCompatActivity {
             startActivity(new Intent(InfoActivity.this, HomeActivity.class));
             finish();
         }
-    }
 
-    @OnClick(R.id.btn_login)
-    public void onClick() {
-        startActivity(new Intent(InfoActivity.this, LoginActivity.class));
-        finish();
+        binding.btnLogin.setOnClickListener(v -> {
+            startActivity(new Intent(InfoActivity.this, LoginActivity.class));
+            finish();
+        });
     }
 }

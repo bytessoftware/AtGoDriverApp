@@ -1,5 +1,6 @@
 package in.atgo.deliveryboy.activity;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.MenuItem;
@@ -13,6 +14,8 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import in.atgo.deliveryboy.R;
+import in.atgo.deliveryboy.databinding.ActivityOrderDeliverDetailsBinding;
+import in.atgo.deliveryboy.databinding.ActivityProfileBinding;
 import in.atgo.deliveryboy.model.Area;
 import in.atgo.deliveryboy.model.AreaD;
 import in.atgo.deliveryboy.model.LoginUser;
@@ -34,9 +37,6 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.OnClick;
 import in.atgo.deliveryboy.fregment.ProfileFragment;
 import retrofit2.Call;
 
@@ -45,33 +45,22 @@ public class ProfileActivity extends AppCompatActivity implements GetResult.MyLi
 
     String areaSelect;
     List<AreaD> areaDS = new ArrayList<>();
-    @BindView(R.id.spinner)
-    Spinner spinner;
     SessionManager sessionManager;
     User user;
-    @BindView(R.id.ed_username)
-    TextInputEditText edUsername;
-    @BindView(R.id.ed_address)
-    TextInputEditText edAddress;
-    @BindView(R.id.ed_email)
-    TextInputEditText edEmail;
-    @BindView(R.id.ed_alternatmob)
-    TextInputEditText edAlternatmob;
-    @BindView(R.id.ed_password)
-    TextInputEditText edPassword;
-    @BindView(R.id.txt_save)
-    TextView txtSave;
+
+    ActivityProfileBinding binding;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_profile);
-        ButterKnife.bind(this);
+        binding = ActivityProfileBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+
         sessionManager = new SessionManager(ProfileActivity.this);
         user = sessionManager.getUserDetails("");
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         getSupportActionBar().setTitle("Edit Profile");
-        spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+        binding.spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                 areaSelect = areaDS.get(position).getId();
@@ -82,16 +71,23 @@ public class ProfileActivity extends AppCompatActivity implements GetResult.MyLi
 
             }
         });
+
+        binding.txtSave.setOnClickListener(v -> {
+            if (validation()) {
+                updateUser();
+            }
+        });
+
         getArea();
         setcountaint(user);
     }
 
     private void setcountaint(User user) {
-        edUsername.setText("" + user.getName());
-        edAddress.setText("" + user.getaddress());
-        edEmail.setText("" + user.getEmail());
-        edAlternatmob.setText("" + user.getMobile());
-        edPassword.setText("" + user.getPassword());
+        binding.edUsername.setText("" + user.getName());
+        binding.edAddress.setText("" + user.getaddress());
+        binding.edEmail.setText("" + user.getEmail());
+        binding.edAlternatmob.setText("" + user.getMobile());
+        binding.edPassword.setText("" + user.getPassword());
     }
 
     private void getArea() {
@@ -104,23 +100,16 @@ public class ProfileActivity extends AppCompatActivity implements GetResult.MyLi
 
     }
 
-    @OnClick(R.id.txt_save)
-    public void onViewClicked() {
-        if (validation()) {
-            updateUser();
-        }
-    }
-
     private void updateUser() {
         JSONObject jsonObject = new JSONObject();
         try {
             jsonObject.put("uid", user.getId());
-            jsonObject.put("name", edUsername.getText().toString());
-            jsonObject.put("email", edEmail.getText().toString());
-            jsonObject.put("mobile", edAlternatmob.getText().toString());
-            jsonObject.put("password", edPassword.getText().toString());
+            jsonObject.put("name", binding.edUsername.getText().toString());
+            jsonObject.put("email", binding.edEmail.getText().toString());
+            jsonObject.put("mobile", binding.edAlternatmob.getText().toString());
+            jsonObject.put("password", binding.edPassword.getText().toString());
             jsonObject.put("aid", areaSelect);
-            jsonObject.put("address", edAddress.getText().toString());
+            jsonObject.put("address", binding.edAddress.getText().toString());
             jsonObject.put("imei", Utiles.getIMEI(ProfileActivity.this));
             JsonParser jsonParser = new JsonParser();
             Call<JsonObject> call = APIClient.getInterface().updateProfile((JsonObject) jsonParser.parse(jsonObject.toString()));
@@ -158,9 +147,9 @@ public class ProfileActivity extends AppCompatActivity implements GetResult.MyLi
                 }
                 ArrayAdapter<String> dataAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, Arealist);
                 dataAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-                spinner.setAdapter(dataAdapter);
+                binding.spinner.setAdapter(dataAdapter);
                 int spinnerPosition = dataAdapter.getPosition(user.getArea());
-                spinner.setSelection(spinnerPosition);
+                binding.spinner.setSelection(spinnerPosition);
             }
         } catch (Exception e) {
             e.toString();
@@ -172,21 +161,21 @@ public class ProfileActivity extends AppCompatActivity implements GetResult.MyLi
 
 
     public boolean validation() {
-        if (edUsername.getText().toString().isEmpty()) {
-            edUsername.setError("Enter Name");
+        if (binding.edUsername.getText().toString().isEmpty()) {
+            binding.edUsername.setError("Enter Name");
             return false;
         }
-        if (edAddress.getText().toString().isEmpty()) {
-            edAddress.setError("Enter Addres");
+        if (binding.edAddress.getText().toString().isEmpty()) {
+            binding.edAddress.setError("Enter Addres");
             return false;
         }
 
-        if (edEmail.getText().toString().isEmpty() || !isEmailValid(edEmail.getText().toString())) {
-            edEmail.setError("Enter Valid Email");
+        if (binding.edEmail.getText().toString().isEmpty() || !isEmailValid(binding.edEmail.getText().toString())) {
+            binding.edEmail.setError("Enter Valid Email");
             return false;
         }
-        if (edAlternatmob.getText().toString().isEmpty()) {
-            edAlternatmob.setError("Enter Valid mobile");
+        if (binding.edAlternatmob.getText().toString().isEmpty()) {
+            binding.edAlternatmob.setError("Enter Valid mobile");
             return false;
         }
         return true;
