@@ -7,15 +7,11 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.CompoundButton;
-import android.widget.ImageView;
-import android.widget.Switch;
-import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 
 import in.atgo.deliveryboy.R;
-import in.atgo.deliveryboy.activity.InfoActivity;
 import in.atgo.deliveryboy.activity.ProfileActivity;
 import in.atgo.deliveryboy.databinding.FragmentProfileBinding;
 import in.atgo.deliveryboy.model.Ostatus;
@@ -31,8 +27,6 @@ import com.google.gson.JsonParser;
 
 import org.json.JSONException;
 import org.json.JSONObject;
-
-import java.io.Serializable;
 
 import retrofit2.Call;
 

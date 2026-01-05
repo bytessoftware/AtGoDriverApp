@@ -6,19 +6,12 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.widget.LinearLayout;
-import android.widget.TextView;
 
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import in.atgo.deliveryboy.R;
-import in.atgo.deliveryboy.activity.OrderPendingDetailsActivity;
-import in.atgo.deliveryboy.databinding.FragmentNotificationBinding;
 import in.atgo.deliveryboy.databinding.FragmentPenddingBinding;
-import in.atgo.deliveryboy.databinding.NotificationItemBinding;
 import in.atgo.deliveryboy.databinding.PendingItemBinding;
 import in.atgo.deliveryboy.model.PendingOrder;
 import in.atgo.deliveryboy.model.PendingOrderItem;
