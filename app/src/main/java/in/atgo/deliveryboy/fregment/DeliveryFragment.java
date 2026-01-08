@@ -6,16 +6,13 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.widget.LinearLayout;
-import android.widget.TextView;
 
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import in.atgo.deliveryboy.R;
-import in.atgo.deliveryboy.activity.OrderDeliverDetailsActivity;
+import in.atgo.deliveryboy.databinding.DeliveriItemBinding;
+import in.atgo.deliveryboy.databinding.FragmentDeliveryBinding;
 import in.atgo.deliveryboy.model.PendingOrder;
 import in.atgo.deliveryboy.model.PendingOrderItem;
 import in.atgo.deliveryboy.model.User;
@@ -33,20 +30,12 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.List;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
 import retrofit2.Call;
 
 import static in.atgo.deliveryboy.utils.SessionManager.currncy;
 
 
 public class DeliveryFragment extends Fragment implements GetResult.MyListener {
-    @BindView(R.id.txt_itmecount)
-    TextView txtItmecount;
-    @BindView(R.id.txt_nodata)
-    TextView txtNodata;
-    @BindView(R.id.recycle_delivery)
-    RecyclerView recycleDelivery;
 
     public DeliveryFragment() {
         // Required empty public constructor
@@ -71,14 +60,17 @@ public class DeliveryFragment extends Fragment implements GetResult.MyListener {
     List<PendingOrderItem> pendinglistMain = new ArrayList<>();
     PendingAdepter myOrderAdepter;
 
+    FragmentDeliveryBinding binding;
+
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         // Inflate the layout for this fragment
-        View view = inflater.inflate(R.layout.fragment_delivery, container, false);
-        ButterKnife.bind(this, view);
+        binding = FragmentDeliveryBinding.inflate(inflater, container, false);
+        View view = binding.getRoot();
+
         LinearLayoutManager recyclerLayoutManager = new LinearLayoutManager(getActivity());
-        recycleDelivery.setLayoutManager(recyclerLayoutManager);
+        binding.recycleDelivery.setLayoutManager(recyclerLayoutManager);
 
         custPrograssbar = new CustPrograssbar();
         sessionManager = new SessionManager(getActivity());
@@ -114,16 +106,16 @@ public class DeliveryFragment extends Fragment implements GetResult.MyListener {
                 Gson gson = new Gson();
                 PendingOrder pendingOrder = gson.fromJson(result.toString(), PendingOrder.class);
                 if (pendingOrder.getResult().equalsIgnoreCase("true")) {
-                    txtItmecount.setText(pendingOrder.getOrderData().size() + " Orders");
+                    binding.txtItmecount.setText(pendingOrder.getOrderData().size() + " Orders");
                     if (pendingOrder.getOrderData().size() == 0) {
-                        txtNodata.setVisibility(View.VISIBLE);
+                        binding.txtNodata.setVisibility(View.VISIBLE);
                     } else {
                         pendinglistMain = pendingOrder.getOrderData();
                         myOrderAdepter = new PendingAdepter(pendinglistMain);
-                        recycleDelivery.setAdapter(myOrderAdepter);
+                        binding.recycleDelivery.setAdapter(myOrderAdepter);
                     }
                 } else {
-                    txtNodata.setVisibility(View.VISIBLE);
+                    binding.txtNodata.setVisibility(View.VISIBLE);
                 }
 
 
@@ -142,12 +134,15 @@ public class DeliveryFragment extends Fragment implements GetResult.MyListener {
         }
 
         @Override
-        public ViewHolder onCreateViewHolder(ViewGroup parent,
-                                             int viewType) {
-            View view = LayoutInflater.from(parent.getContext())
-                    .inflate(R.layout.deliveri_item, parent, false);
-            ViewHolder viewHolder = new ViewHolder(view);
-            return viewHolder;
+        public ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+
+            DeliveriItemBinding itemBinding = DeliveriItemBinding.inflate(
+                    LayoutInflater.from(parent.getContext()),
+                    parent,
+                    false
+            );
+
+            return new ViewHolder(itemBinding);
         }
 
         @Override
@@ -155,11 +150,11 @@ public class DeliveryFragment extends Fragment implements GetResult.MyListener {
                                      int position) {
             Log.e("position", "" + position);
             PendingOrderItem order = pendinglist.get(position);
-            holder.txtOderid.setText("OrderID #" + order.getOrderid());
-            holder.txtDateandstatus.setText(order.getStatus() + " on " + order.getOdate());
-            holder.txtType.setText("" + order.getPMethod());
-            holder.txtPricetotla.setText(sessionManager.getStringData(currncy) + " " + order.getTotal());
-            holder.lvlClick.setOnClickListener(new View.OnClickListener() {
+            holder.binding.txtOderid.setText("OrderID #" + order.getOrderid());
+            holder.binding.txtDateandstatus.setText(order.getStatus() + " on " + order.getOdate());
+            holder.binding.txtType.setText("" + order.getPMethod());
+            holder.binding.txtPricetotla.setText(sessionManager.getStringData(currncy) + " " + order.getTotal());
+            holder.binding.lvlClick.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
                     startActivity(new Intent(getActivity(), OrderDeliverDetailsActivity.class).putExtra("MyClass", order).putParcelableArrayListExtra("MyList", order.getProductinfo()));
@@ -173,23 +168,11 @@ public class DeliveryFragment extends Fragment implements GetResult.MyListener {
         }
 
         public class ViewHolder extends RecyclerView.ViewHolder {
-            @BindView(R.id.txt_oderid)
-            TextView txtOderid;
-            @BindView(R.id.txt_pricetotla)
-            TextView txtPricetotla;
-            @BindView(R.id.txt_dateandstatus)
-            TextView txtDateandstatus;
-            @BindView(R.id.txt_type)
-            TextView txtType;
+            DeliveriItemBinding binding;
 
-            @BindView(R.id.lvl_click)
-            LinearLayout lvlClick;
-            @BindView(R.id.img_right)
-            ImageView imgRight;
-
-            public ViewHolder(View view) {
-                super(view);
-                ButterKnife.bind(this, view);
+            public ViewHolder(DeliveriItemBinding binding) {
+                super(binding.getRoot());
+                this.binding = binding;
             }
         }
     }

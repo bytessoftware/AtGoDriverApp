@@ -4,6 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
     tools:context="in.atgo.deliveryboy.activity.OrderPendingDetailsActivity">
 
     <LinearLayout
@@ -16,9 +17,9 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_marginLeft="10dp"
-        android:layout_marginTop="5dp"
+        android:layout_marginTop="35dp"
         android:layout_marginRight="10dp"
-        android:layout_marginBottom="-12dp"
+        android:layout_marginBottom="35dp"
         android:elevation="10dp"
 
         app:cardCornerRadius="20dp">

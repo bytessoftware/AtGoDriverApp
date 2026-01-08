@@ -7,16 +7,13 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.CompoundButton;
-import android.widget.ImageView;
-import android.widget.Switch;
-import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 
 import in.atgo.deliveryboy.R;
-import in.atgo.deliveryboy.activity.InfoActivity;
 import in.atgo.deliveryboy.activity.ProfileActivity;
+import in.atgo.deliveryboy.databinding.FragmentProfileBinding;
 import in.atgo.deliveryboy.model.Ostatus;
 import in.atgo.deliveryboy.model.RestResponse;
 import in.atgo.deliveryboy.model.User;
@@ -31,33 +28,9 @@ import com.google.gson.JsonParser;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.OnClick;
 import retrofit2.Call;
 
 public class ProfileFragment extends Fragment implements GetResult.MyListener {
-
-    @BindView(R.id.img_logout)
-    ImageView imgLogout;
-    @BindView(R.id.ed_username)
-    TextView edUsername;
-    @BindView(R.id.ed_email)
-    TextView edEmail;
-    @BindView(R.id.ed_phone)
-    TextView edPhone;
-    @BindView(R.id.switch1)
-    Switch switch1;
-    @BindView(R.id.txt_complet)
-    TextView txtComplet;
-    @BindView(R.id.txt_sale)
-    TextView txtSale;
-    @BindView(R.id.txt_cencel)
-    TextView txtCencel;
-    @BindView(R.id.txt_status)
-    TextView txtStatus;
-    @BindView(R.id.img_edit)
-    ImageView imgEdit;
 
     public ProfileFragment() {
         // Required empty public constructor
@@ -73,40 +46,77 @@ public class ProfileFragment extends Fragment implements GetResult.MyListener {
     User user;
     CustPrograssbar custPrograssbar;
 
+    FragmentProfileBinding binding;
+
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
-        View view = inflater.inflate(R.layout.fragment_profile, container, false);
-        ButterKnife.bind(this, view);
+        binding = FragmentProfileBinding.inflate(inflater, container, false);
+        View view = binding.getRoot();
+
         ProfileActivity.listener = this;
         sessionManager = new SessionManager(getActivity());
         custPrograssbar = new CustPrograssbar();
         user = sessionManager.getUserDetails("");
-        edUsername.setText("" + user.getName());
-        edEmail.setText("" + user.getEmail());
-        edPhone.setText("" + user.getMobile());
+        binding.edUsername.setText("" + user.getName());
+        binding.edEmail.setText("" + user.getEmail());
+        binding.edPhone.setText("" + user.getMobile());
 
         if (sessionManager.getBooleanData("status")) {
-            txtStatus.setText("Avaliable");
-            switch1.setChecked(true);
+            binding.txtStatus.setText("Avaliable");
+            binding.switch1.setChecked(true);
         } else {
-            switch1.setChecked(false);
-            txtStatus.setText("Not Avaliable");
+            binding.switch1.setChecked(false);
+            binding.txtStatus.setText("Not Avaliable");
         }
-        switch1.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+        binding.switch1.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
                 if (isChecked) {
                     status("1");
-                    txtStatus.setText("Avaliable");
+                    binding.txtStatus.setText("Avaliable");
                 } else {
                     status("0");
-                    txtStatus.setText("Not Avaliable");
+                    binding.txtStatus.setText("Not Avaliable");
 
                 }
             }
         });
+
+        binding.imgEdit.setOnClickListener(v -> {
+            startActivity(new Intent(getActivity(), ProfileActivity.class));
+        });
+
+        binding.imgLogout.setOnClickListener(v -> {
+            AlertDialog myDelete = new AlertDialog.Builder(getActivity())
+                    .setTitle("Logout")
+                    .setMessage("Are you sure you want to logout")
+                    .setIcon(R.drawable.ic_logout)
+
+                    .setPositiveButton("Logout", new DialogInterface.OnClickListener() {
+
+                        public void onClick(DialogInterface dialog, int whichButton) {
+                            //your deleting code
+                            dialog.dismiss();
+                            sessionManager.logoutUser();
+                            status("0");
+                            binding.txtStatus.setText("Not Avaliable");
+                            startActivity(new Intent(getActivity(), InfoActivity.class));
+                            getActivity().finish();
+                        }
+
+                    })
+                    .setNegativeButton("cancel", new DialogInterface.OnClickListener() {
+                        public void onClick(DialogInterface dialog, int which) {
+
+                            dialog.dismiss();
+
+                        }
+                    })
+                    .create();
+            myDelete.show();
+        });
+
         orderStatus();
         return view;
     }
@@ -155,19 +165,19 @@ public class ProfileFragment extends Fragment implements GetResult.MyListener {
                 Gson gson = new Gson();
                 RestResponse response = gson.fromJson(result.toString(), RestResponse.class);
                 if (response.getResult().equalsIgnoreCase("true")) {
-                    sessionManager.setBooleanData("status", switch1.isChecked());
+                    sessionManager.setBooleanData("status", binding.switch1.isChecked());
                 }
             } else if (callNo.equalsIgnoreCase("2")) {
                 Gson gson = new Gson();
                 Ostatus ostatus = gson.fromJson(result.toString(), Ostatus.class);
-                txtComplet.setText("" + ostatus.getOrderData().getTotalCompleteOrder());
-                txtSale.setText(sessionManager.getStringData(SessionManager.currncy) + " " + ostatus.getOrderData().getTotalSale());
-                txtCencel.setText("" + ostatus.getOrderData().getTotalRejectOrder());
+                binding.txtComplet.setText("" + ostatus.getOrderData().getTotalCompleteOrder());
+                binding.txtSale.setText(sessionManager.getStringData(SessionManager.currncy) + " " + ostatus.getOrderData().getTotalSale());
+                binding.txtCencel.setText("" + ostatus.getOrderData().getTotalRejectOrder());
                 if (ostatus.getOrderData().getRiderStatus().equalsIgnoreCase("1")) {
-                    switch1.setChecked(true);
+                    binding.switch1.setChecked(true);
                     sessionManager.setBooleanData("status", true);
                 } else {
-                    switch1.setChecked(false);
+                    binding.switch1.setChecked(false);
                     sessionManager.setBooleanData("status", false);
                 }
 
@@ -179,17 +189,17 @@ public class ProfileFragment extends Fragment implements GetResult.MyListener {
 
     }
 
-    @OnClick(R.id.img_logout)
+   /* @OnClick(R.id.img_logout)
     public void onClick() {
 
-    }
+    }*/
 
     public void onrefaress() {
         if (user != null && sessionManager != null) {
             user = sessionManager.getUserDetails("");
-            edUsername.setText("" + user.getName());
-            edEmail.setText("" + user.getEmail());
-            edPhone.setText("" + user.getMobile());
+            binding.edUsername.setText("" + user.getName());
+            binding.edEmail.setText("" + user.getEmail());
+            binding.edPhone.setText("" + user.getMobile());
         }
 
     }
@@ -199,49 +209,5 @@ public class ProfileFragment extends Fragment implements GetResult.MyListener {
         super.onResume();
 
 
-    }
-
-    @OnClick({R.id.img_edit, R.id.img_logout})
-    public void onClick(View view) {
-        switch (view.getId()) {
-            case R.id.img_edit:
-                startActivity(new Intent(getActivity(), ProfileActivity.class));
-                break;
-            case R.id.img_logout:
-
-
-                AlertDialog myDelete = new AlertDialog.Builder(getActivity())
-                        .setTitle("Logout")
-                        .setMessage("Are you sure you want to logout")
-                        .setIcon(R.drawable.ic_logout)
-
-                        .setPositiveButton("Logout", new DialogInterface.OnClickListener() {
-
-                            public void onClick(DialogInterface dialog, int whichButton) {
-                                //your deleting code
-                                dialog.dismiss();
-                                sessionManager.logoutUser();
-                                status("0");
-                                txtStatus.setText("Not Avaliable");
-                                startActivity(new Intent(getActivity(), InfoActivity.class));
-                                getActivity().finish();
-                            }
-
-                        })
-                        .setNegativeButton("cancel", new DialogInterface.OnClickListener() {
-                            public void onClick(DialogInterface dialog, int which) {
-
-                                dialog.dismiss();
-
-                            }
-                        })
-                        .create();
-                myDelete.show();
-
-
-                break;
-            default:
-                break;
-        }
     }
 }

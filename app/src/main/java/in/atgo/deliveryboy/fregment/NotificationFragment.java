@@ -12,6 +12,10 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import in.atgo.deliveryboy.R;
+import in.atgo.deliveryboy.databinding.DeliveriItemBinding;
+import in.atgo.deliveryboy.databinding.FragmentDeliveryBinding;
+import in.atgo.deliveryboy.databinding.FragmentNotificationBinding;
+import in.atgo.deliveryboy.databinding.NotificationItemBinding;
 import in.atgo.deliveryboy.model.Noti;
 import in.atgo.deliveryboy.model.NotiItem;
 import in.atgo.deliveryboy.model.User;
@@ -28,17 +32,11 @@ import org.json.JSONObject;
 
 import java.util.List;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
 import retrofit2.Call;
 
 
 public class NotificationFragment extends Fragment implements GetResult.MyListener {
 
-    @BindView(R.id.recycle_delivery)
-    RecyclerView recycleDelivery;
-    @BindView(R.id.txt_nodata)
-    TextView txtNodata;
 
     public NotificationFragment() {
         // Required empty public constructor
@@ -53,14 +51,16 @@ public class NotificationFragment extends Fragment implements GetResult.MyListen
     SessionManager sessionManager;
     User user;
 
+    FragmentNotificationBinding binding;
+
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
-        View view = inflater.inflate(R.layout.fragment_notification, container, false);
-        ButterKnife.bind(this, view);
+        binding = FragmentNotificationBinding.inflate(inflater, container, false);
+        View view = binding.getRoot();
+
         LinearLayoutManager recyclerLayoutManager = new LinearLayoutManager(getActivity());
-        recycleDelivery.setLayoutManager(recyclerLayoutManager);
+        binding.recycleDelivery.setLayoutManager(recyclerLayoutManager);
 
         custPrograssbar = new CustPrograssbar();
         sessionManager = new SessionManager(getActivity());
@@ -95,13 +95,13 @@ public class NotificationFragment extends Fragment implements GetResult.MyListen
             Noti noti = gson.fromJson(result.toString(), Noti.class);
             if (noti.getResult().equalsIgnoreCase("true")) {
                 if (noti.getData().size() == 0) {
-                    txtNodata.setVisibility(View.VISIBLE);
+                    binding.txtNodata.setVisibility(View.VISIBLE);
                 } else {
                     NotificationAdepter myOrderAdepter = new NotificationAdepter(noti.getData());
-                    recycleDelivery.setAdapter(myOrderAdepter);
+                    binding.recycleDelivery.setAdapter(myOrderAdepter);
                 }
             } else {
-                txtNodata.setVisibility(View.VISIBLE);
+                binding.txtNodata.setVisibility(View.VISIBLE);
             }
 
         } catch (Exception e) {
@@ -120,10 +120,13 @@ public class NotificationFragment extends Fragment implements GetResult.MyListen
         @Override
         public ViewHolder onCreateViewHolder(ViewGroup parent,
                                              int viewType) {
-            View view = LayoutInflater.from(parent.getContext())
-                    .inflate(R.layout.notification_item, parent, false);
-            ViewHolder viewHolder = new ViewHolder(view);
-            return viewHolder;
+            NotificationItemBinding itemBinding = NotificationItemBinding.inflate(
+                    LayoutInflater.from(parent.getContext()),
+                    parent,
+                    false
+            );
+
+            return new ViewHolder(itemBinding);
         }
 
         @Override
@@ -131,8 +134,8 @@ public class NotificationFragment extends Fragment implements GetResult.MyListen
                                      int position) {
             Log.e("position", "" + position);
             NotiItem order = pendinglist.get(position);
-            holder.txtTitel.setText("" + order.getMsg());
-            holder.txtDate.setText(order.getDate());
+            holder.binding.txtTitel.setText("" + order.getMsg());
+            holder.binding.txtDate.setText(order.getDate());
 
         }
 
@@ -142,14 +145,11 @@ public class NotificationFragment extends Fragment implements GetResult.MyListen
         }
 
         public class ViewHolder extends RecyclerView.ViewHolder {
-            @BindView(R.id.txt_titel)
-            TextView txtTitel;
-            @BindView(R.id.txt_date)
-            TextView txtDate;
+            NotificationItemBinding binding;
 
-            public ViewHolder(View view) {
-                super(view);
-                ButterKnife.bind(this, view);
+            public ViewHolder(NotificationItemBinding binding) {
+                super(binding.getRoot());
+                this.binding = binding;
             }
         }
     }

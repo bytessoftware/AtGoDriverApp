@@ -12,6 +12,8 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import in.atgo.deliveryboy.R;
+import in.atgo.deliveryboy.databinding.ActivityInfoBinding;
+import in.atgo.deliveryboy.databinding.ActivitySignatureBinding;
 import in.atgo.deliveryboy.model.RestResponse;
 import in.atgo.deliveryboy.retrofit.APIClient;
 import in.atgo.deliveryboy.retrofit.GetResult;
@@ -26,22 +28,15 @@ import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.OnClick;
 import retrofit2.Call;
 
 public class SignatureActivity extends AppCompatActivity implements GetResult.MyListener {
 
-    @BindView(R.id.signature_pad)
-    SignaturePad signaturePad;
-    @BindView(R.id.txt_done)
-    TextView txtDone;
-    @BindView(R.id.txt_clear)
-    TextView txtClear;
     String oid;
     String rid;
     CustPrograssbar custPrograssbar;
+
+    ActivitySignatureBinding binding;
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
@@ -55,14 +50,15 @@ public class SignatureActivity extends AppCompatActivity implements GetResult.My
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_signature);
-        ButterKnife.bind(this);
+        binding = ActivitySignatureBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+
         custPrograssbar = new CustPrograssbar();
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         getSupportActionBar().setTitle("Signature");
         rid = getIntent().getStringExtra("rid");
         oid = getIntent().getStringExtra("oid");
-        signaturePad.setOnSignedListener(new SignaturePad.OnSignedListener() {
+        binding.signaturePad.setOnSignedListener(new SignaturePad.OnSignedListener() {
             @Override
             public void onStartSigning() {
                 //Event triggered when the pad is touched
@@ -79,25 +75,18 @@ public class SignatureActivity extends AppCompatActivity implements GetResult.My
             }
         });
 
+        binding.txtDone.setOnClickListener(v -> {
+            ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+            binding.signaturePad.getSignatureBitmap().compress(Bitmap.CompressFormat.PNG, 100, byteArrayOutputStream);
+            byte[] byteArray = byteArrayOutputStream.toByteArray();
+            String encoded = Base64.encodeToString(byteArray, Base64.DEFAULT);
+            orderCumplet(encoded);
+        });
 
-    }
+        binding.txtClear.setOnClickListener(v -> {
+            binding.signaturePad.clear();
+        });
 
-    @OnClick({R.id.txt_done, R.id.txt_clear})
-    public void onClick(View view) {
-        switch (view.getId()) {
-            case R.id.txt_done:
-                ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-                signaturePad.getSignatureBitmap().compress(Bitmap.CompressFormat.PNG, 100, byteArrayOutputStream);
-                byte[] byteArray = byteArrayOutputStream.toByteArray();
-                String encoded = Base64.encodeToString(byteArray, Base64.DEFAULT);
-                orderCumplet(encoded);
-                break;
-            case R.id.txt_clear:
-                signaturePad.clear();
-                break;
-            default:
-                break;
-        }
     }
 
     private void orderCumplet(String sing) {
